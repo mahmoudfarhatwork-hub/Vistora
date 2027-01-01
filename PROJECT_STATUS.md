@@ -11,13 +11,13 @@
 | Current project version | **0.1.0 (unreleased)** |
 | Latest published release | No published GitHub Release |
 | Release date | — |
-| Last repository push | 2027-01-01T12:34:26Z |
-| Trigger commit | 79a1ac932355 |
-| Trigger commit subject | chore: remove unused release PR automation (.release-please-manifest.json) |
+| Last repository push | 2027-01-01T12:34:30Z |
+| Trigger commit | 86e4959dc6b1 |
+| Trigger commit subject | fix(status): report application validation workflows only |
 | Open pull requests | 0 |
 | Latest CI result | [Foundation Checks](https://github.com/mahmoudfarhatwork-hub/Vistora/actions/runs/53139132427) — failure |
 | Latest CI update | 2027-01-01T12:34:33Z |
-| Snapshot generated (UTC) | 2027-01-01T12:34:36+00:00 |
+| Snapshot generated (UTC) | 2027-01-01T12:34:40+00:00 |
 
 ## Open pull requests
 
