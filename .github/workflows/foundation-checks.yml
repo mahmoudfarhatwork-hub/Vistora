@@ -1,0 +1,27 @@
+name: Foundation Checks
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile status updater
+        run: python -m py_compile scripts/update_project_status.py tests/test_project_status.py
+      - name: Run status updater unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Validate release metadata
+        run: |
+          python -c "import json; json.load(open('release-please-config.json', encoding='utf-8')); json.load(open('.release-please-manifest.json', encoding='utf-8'))"
+          test "$(cat version.txt)" = "0.1.0"
