@@ -22,6 +22,8 @@ Vistora is planned as one integrated desktop workspace for image editing, graphi
 5. Local AI workspace for image, video, audio, and assistant-style utilities where hardware and licenses permit.
 6. Shared project library, media browser, render queue, and settings.
 
+See [docs/PROJECT_STUDY.md](docs/PROJECT_STUDY.md) for the researched product, market, technical, licensing, and feasibility study.
+
 ## Repository status
 
 This repository is at the **bootstrap/specification stage**. The initial commit establishes product scope, architecture decisions, development rules, and automated project-status tracking. It does not claim that an editor, renderer, or AI model runtime has already been implemented.
