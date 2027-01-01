@@ -13,8 +13,8 @@ import urllib.request
 from datetime import datetime, timezone
 
 API = "https://api.github.com"
-REPO = os.environ["GITHUB_REPOSITORY"]
-TOKEN = os.environ["GITHUB_TOKEN"]
+REPO = os.getenv("GITHUB_REPOSITORY", "")
+TOKEN = os.getenv("GITHUB_TOKEN", "")
 EVENT_NAME = os.getenv("GITHUB_EVENT_NAME", "unknown")
 ACTOR = os.getenv("GITHUB_ACTOR", "unknown")
 REF = os.getenv("GITHUB_REF", "")
@@ -27,6 +27,8 @@ END = "<!-- PROJECT_STATUS_DATA_END -->"
 
 
 def request(method: str, path: str, body: dict | None = None):
+    if not REPO or not TOKEN:
+        raise RuntimeError("GITHUB_REPOSITORY and GITHUB_TOKEN are required")
     data = None if body is None else json.dumps(body).encode("utf-8")
     req = urllib.request.Request(
         f"{API}/{path.lstrip('/')}",
