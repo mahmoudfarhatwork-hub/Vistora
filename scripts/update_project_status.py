@@ -118,9 +118,21 @@ def current_status(branch):
     return raw.decode("utf-8"), item.get("sha")
 
 
-def build_markdown(repo, releases, tags, pulls, runs, history, commit, stamp):
+def read_version_file(branch):
+    query = urllib.parse.urlencode({"ref": branch})
+    item = request("GET", f"repos/{REPO}/contents/version.txt?{query}")
+    if not item or item.get("encoding") != "base64":
+        return ""
+    try:
+        return base64.b64decode(item.get("content", "")).decode("utf-8").strip()
+    except (ValueError, UnicodeDecodeError):
+        return ""
+
+
+def build_markdown(repo, releases, tags, pulls, runs, history, commit, version_file, stamp):
     release = next((r for r in releases if r.get("published_at") and not r.get("draft")), None)
-    version = (release or {}).get("tag_name") or ((tags or [{}])[0].get("name")) or "No release/tag yet"
+    release_or_tag = (release or {}).get("tag_name") or ((tags or [{}])[0].get("name"))
+    version = release_or_tag or (f"{version_file} (unreleased)" if version_file else "No release/tag yet")
     if release:
         release_cell = f"[{clean(release.get('name') or release.get('tag_name'))}]({release.get('html_url', '')})"
         release_date = release.get("published_at", "—")
@@ -225,8 +237,9 @@ def main():
     runs = run_list.get("workflow_runs", []) if isinstance(run_list, dict) else []
     commit = request("GET", f"repos/{REPO}/commits/{urllib.parse.quote(SHA, safe='')}") if SHA else None
 
+    version_file = read_version_file(branch)
     stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    markdown = build_markdown(repo, releases, tags, pulls, runs, history, commit, stamp)
+    markdown = build_markdown(repo, releases, tags, pulls, runs, history, commit, version_file, stamp)
     if markdown == old_text:
         print("Project status is already current.")
         return
