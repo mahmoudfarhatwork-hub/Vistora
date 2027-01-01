@@ -30,9 +30,9 @@ See PROJECT_STATUS.md for automatically refreshed repository activity and releas
 
 ## Versioning
 
-The current development version is stored in `version.txt`. Release Please monitors Conventional Commits on `main` and proposes the next version plus changelog in a release pull request. After that release PR is merged, GitHub tags/releases and `PROJECT_STATUS.md` are refreshed automatically.
+The `version.txt` file records the current development version. When a Git tag or GitHub Release is published, `PROJECT_STATUS.md` automatically detects it and displays the released version, release date, and repository activity. It also refreshes after pushes, pull requests, issues, comments, and completed validation workflows.
 
-**One-time GitHub setting:** open **Settings → Actions → General → Workflow permissions** and enable **Allow GitHub Actions to create and approve pull requests**. Without this repository setting, Release Please can prepare its release branch and changes but GitHub blocks it from opening the release pull request.
+Use version tags for actual application releases (for example, `v1.0.0`). Do not create a release tag for a documentation-only change.
 
 ## Development principles
 
