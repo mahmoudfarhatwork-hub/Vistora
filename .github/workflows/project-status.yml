@@ -15,6 +15,7 @@ on:
   create:
   delete:
   workflow_run:
+    workflows: ["Release Please", "Foundation Checks"]
     types: [completed]
   schedule:
     - cron: "23 3 * * *"
