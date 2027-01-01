@@ -28,7 +28,7 @@ permissions:
   issues: read
 
 concurrency:
-  group: project-status-${{ github.repository }}
+  group: project-status-${{ github.repository }}-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
