@@ -11,13 +11,13 @@
 | Current project version | **0.1.0 (unreleased)** |
 | Latest published release | No published GitHub Release |
 | Release date | — |
-| Last repository push | 2027-01-01T12:32:06Z |
+| Last repository push | 2027-01-01T12:32:12Z |
 | Trigger commit | c783068b932e |
 | Trigger commit subject | chore(status): refresh automatically generated project status |
 | Open pull requests | 0 |
-| Latest CI result | [Release Please](https://github.com/mahmoudfarhatwork-hub/Vistora/actions/runs/53138817028) — in_progress |
-| Latest CI update | 2027-01-01T12:31:49Z |
-| Snapshot generated (UTC) | 2027-01-01T12:32:12+00:00 |
+| Latest CI result | [Release Please](https://github.com/mahmoudfarhatwork-hub/Vistora/actions/runs/53138817028) — failure |
+| Latest CI update | 2027-01-01T12:32:13Z |
+| Snapshot generated (UTC) | 2027-01-01T12:32:15+00:00 |
 
 ## Open pull requests
 
