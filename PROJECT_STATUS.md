@@ -15,9 +15,9 @@
 | Trigger commit | 61eb91499fae |
 | Trigger commit subject | fix(ci): validate repository version metadata without release bot |
 | Open pull requests | 0 |
-| Latest CI result | [Foundation Checks](https://github.com/mahmoudfarhatwork-hub/Vistora/actions/runs/53139265281) — in_progress |
-| Latest CI update | 2027-01-01T12:35:39Z |
-| Snapshot generated (UTC) | 2027-01-01T12:35:42+00:00 |
+| Latest CI result | [Foundation Checks](https://github.com/mahmoudfarhatwork-hub/Vistora/actions/runs/53139265281) — success |
+| Latest CI update | 2027-01-01T12:35:43Z |
+| Snapshot generated (UTC) | 2027-01-01T12:35:46+00:00 |
 
 ## Open pull requests
 
