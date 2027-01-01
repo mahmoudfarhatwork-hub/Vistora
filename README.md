@@ -30,6 +30,11 @@ See PROJECT_STATUS.md for automatically refreshed repository activity and releas
 
 ## Versioning
 
+The current development version is stored in `version.txt`. Release Please monitors Conventional Commits on `main` and proposes the next version plus changelog in a release pull request. After that release PR is merged, GitHub tags/releases and `PROJECT_STATUS.md` are refreshed automatically.
+
+**One-time GitHub setting:** open **Settings → Actions → General → Workflow permissions** and enable **Allow GitHub Actions to create and approve pull requests**. Without this repository setting, Release Please can prepare its release branch and changes but GitHub blocks it from opening the release pull request.
+
+
 Releases and changelog updates are automated with Release Please. Use Conventional Commits on the main branch (for example, feat: add media browser, fix: preserve project recovery data). The generated status file follows tags, releases, pull requests, and CI events.
 
 ## Development principles
