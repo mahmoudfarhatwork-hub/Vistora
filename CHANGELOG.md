@@ -1,5 +1,7 @@
 # Changelog
 
-All notable changes will be documented here.
+All notable application changes will be documented here.
 
-Release Please maintains versioned sections from Conventional Commits. The initial repository bootstrap is not a product release.
+## Unreleased
+
+- Repository bootstrap, project requirements, architecture notes, and automated repository status tracking.
