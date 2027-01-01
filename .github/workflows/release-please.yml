@@ -7,9 +7,10 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 concurrency:
-  group: release-please-${{ github.repository }
+  group: release-please-${{ github.repository }}
   cancel-in-progress: false
 
 jobs:
@@ -19,6 +20,6 @@ jobs:
       - name: Create or update the release PR
         uses: googleapis/release-please-action@v4
         with:
-          token: ${{ secrets.GITHUB_TOKEN }
+          token: ${{ secrets.GITHUB_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
