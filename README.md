@@ -34,9 +34,6 @@ The current development version is stored in `version.txt`. Release Please monit
 
 **One-time GitHub setting:** open **Settings → Actions → General → Workflow permissions** and enable **Allow GitHub Actions to create and approve pull requests**. Without this repository setting, Release Please can prepare its release branch and changes but GitHub blocks it from opening the release pull request.
 
-
-Releases and changelog updates are automated with Release Please. Use Conventional Commits on the main branch (for example, feat: add media browser, fix: preserve project recovery data). The generated status file follows tags, releases, pull requests, and CI events.
-
 ## Development principles
 
 - Prove technology choices with small benchmarks before committing to a large framework.
