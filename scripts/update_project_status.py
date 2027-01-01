@@ -7,6 +7,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -49,6 +50,8 @@ def request(method: str, path: str, body: dict | None = None):
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
             return None
+        if exc.code == 409 and method == "PUT":
+            return {"_conflict": True}
         detail = exc.read().decode("utf-8", "replace")
         raise RuntimeError(f"GitHub API {method} {path} returned {exc.code}: {detail}") from exc
 
@@ -215,45 +218,65 @@ def main():
     if not repo:
         raise RuntimeError(f"Repository not found: {REPO}")
     branch = repo.get("default_branch") or "main"
-    old_text, old_sha = current_status(branch)
-    history = history_from(old_text)
     event_key = f"{RUN_ID}:{RUN_ATTEMPT}" if RUN_ID else f"{EVENT_NAME}:{SHA}:{REF}"
-    if not any(item.get("key") == event_key for item in history):
-        history.append({
-            "key": event_key,
-            "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "type": EVENT_NAME,
-            "actor": ACTOR,
-            "ref": REF,
-            "commit": SHA[:12] if SHA else "",
-            "summary": event_summary(event),
-        })
-    history = history[-30:]
+    event_record = {
+        "key": event_key,
+        "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "type": EVENT_NAME,
+        "actor": ACTOR,
+        "ref": REF,
+        "commit": SHA[:12] if SHA else "",
+        "summary": event_summary(event),
+    }
 
-    releases = request("GET", f"repos/{REPO}/releases?per_page=20") or []
-    tags = request("GET", f"repos/{REPO}/tags?per_page=20") or []
-    pulls = request("GET", f"repos/{REPO}/pulls?state=open&per_page=100") or []
-    run_list = request("GET", f"repos/{REPO}/actions/runs?per_page=30") or {}
-    runs = run_list.get("workflow_runs", []) if isinstance(run_list, dict) else []
-    commit = request("GET", f"repos/{REPO}/commits/{urllib.parse.quote(SHA, safe='')}") if SHA else None
+    # Independent event runs may overlap. Re-read the latest file and retry
+    # optimistic updates so two simultaneous events are both retained.
+    for attempt in range(8):
+        old_text, old_sha = current_status(branch)
+        history = history_from(old_text)
+        if not any(item.get("key") == event_key for item in history):
+            history.append(event_record)
+        history = history[-30:]
 
-    version_file = read_version_file(branch)
-    stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    markdown = build_markdown(repo, releases, tags, pulls, runs, history, commit, version_file, stamp)
-    if markdown == old_text:
-        print("Project status is already current.")
+        releases = request("GET", f"repos/{REPO}/releases?per_page=20") or []
+        tags = request("GET", f"repos/{REPO}/tags?per_page=20") or []
+        pulls = request("GET", f"repos/{REPO}/pulls?state=open&per_page=100") or []
+        run_list = request("GET", f"repos/{REPO}/actions/runs?per_page=30") or {}
+        runs = run_list.get("workflow_runs", []) if isinstance(run_list, dict) else []
+        commit = request("GET", f"repos/{REPO}/commits/{urllib.parse.quote(SHA, safe='')}") if SHA else None
+        version_file = read_version_file(branch)
+        stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        markdown = build_markdown(repo, releases, tags, pulls, runs, history, commit, version_file, stamp)
+        if markdown == old_text:
+            print("Project status is already current.")
+            return
+
+        body = {
+            "message": "chore(status): refresh automatically generated project status",
+            "content": base64.b64encode(markdown.encode("utf-8")).decode("ascii"),
+            "branch": branch,
+        }
+        if old_sha:
+            body["sha"] = old_sha
+        result = request("PUT", f"repos/{REPO}/contents/PROJECT_STATUS.md", body)
+        if result and result.get("_conflict"):
+            print(f"Concurrent status update detected; retry {attempt + 1}/8.")
+            time.sleep(min(0.25 * (attempt + 1), 2.0))
+            continue
+        if not result or not result.get("commit"):
+            raise RuntimeError("GitHub did not confirm the PROJECT_STATUS.md update.")
+        print(f"Updated PROJECT_STATUS.md on {branch}; commit {result['commit']['sha']}")
         return
 
-    body = {
-        "message": "chore(status): refresh automatically generated project status",
-        "content": base64.b64encode(markdown.encode("utf-8")).decode("ascii"),
-        "branch": branch,
-    }
-    if old_sha:
-        body["sha"] = old_sha
-    result = request("PUT", f"repos/{REPO}/contents/PROJECT_STATUS.md", body)
-    print(f"Updated PROJECT_STATUS.md on {branch}; commit {result.get('commit', {}).get('sha', 'created')}")
+    raise RuntimeError("Could not update PROJECT_STATUS.md after 8 concurrent-write retries.")
 
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as exc:
+        print(f"Project status update failed: {exc}", file=sys.stderr)
+        raise
 
 if __name__ == "__main__":
     try:
