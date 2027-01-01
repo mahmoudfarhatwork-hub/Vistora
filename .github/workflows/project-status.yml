@@ -27,7 +27,7 @@ permissions:
   issues: read
 
 concurrency:
-  group: project-status-${{ github.repository }
+  group: project-status-${{ github.repository }}
   cancel-in-progress: false
 
 jobs:
@@ -44,12 +44,12 @@ jobs:
           persist-credentials: false
       - name: Refresh repository status and event history
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }
-          GITHUB_EVENT_PATH: ${{ github.event_path }
-          GITHUB_EVENT_NAME: ${{ github.event_name }
-          GITHUB_ACTOR: ${{ github.actor }
-          GITHUB_REF: ${{ github.ref }
-          GITHUB_SHA: ${{ github.sha }
-          GITHUB_RUN_ID: ${{ github.run_id }
-          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_REF: ${{ github.ref }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
         run: python scripts/update_project_status.py
