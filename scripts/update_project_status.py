@@ -143,7 +143,7 @@ def build_markdown(repo, releases, tags, pulls, runs, history, commit, version_f
         release_cell, release_date = "No published GitHub Release", "—"
     subject = clean((commit.get("commit") or {}).get("message", "").splitlines()[0]) if commit else "—"
     latest_run = next(
-        (r for r in runs if r.get("name") != "Project Status Auto Update" and str(r.get("id")) != RUN_ID),
+        (r for r in runs if r.get("name") not in {"Project Status Auto Update", "Release Please"} and str(r.get("id")) != RUN_ID),
         None,
     )
     ci = "No workflow runs yet"
@@ -198,8 +198,8 @@ def build_markdown(repo, releases, tags, pulls, runs, history, commit, version_f
         "",
         "## Version and event automation",
         "",
-        "- Release Please creates version/changelog pull requests from Conventional Commits on main.",
-        "- The version shown above comes from an actual GitHub Release or Git tag; no release is fabricated.",
+        "- Published Git tags and GitHub Releases are the source of truth for shipped versions.",
+        "- Before the first release, version.txt is shown as an unreleased development version.",
         "- Push, PR, release, issue, comment, branch/tag, and completed-workflow events refresh this file.",
         "- A daily scheduled refresh is a fallback if an event was missed.",
         "- The status updater excludes its own workflow run to avoid self-reporting.",
