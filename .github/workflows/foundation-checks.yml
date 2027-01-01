@@ -29,7 +29,8 @@ jobs:
         run: python -m py_compile scripts/update_project_status.py tests/test_project_status.py
       - name: Run status updater unit tests
         run: python -m unittest discover -s tests -v
-      - name: Validate release metadata
+      - name: Validate version and changelog metadata
         run: |
-          python -c "import json; json.load(open('release-please-config.json', encoding='utf-8')); json.load(open('.release-please-manifest.json', encoding='utf-8'))"
-          test "$(cat version.txt)" = "0.1.0"
+          python -c "from pathlib import Path; v=Path('version.txt').read_text(encoding='utf-8').strip(); assert v and all(part.isdigit() for part in v.split('.')), v"
+          test -f CHANGELOG.md
+          test -f PROJECT_STATUS.md
