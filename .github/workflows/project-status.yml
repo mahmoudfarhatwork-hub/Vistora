@@ -38,11 +38,14 @@ jobs:
       (github.event_name != 'workflow_run' || github.event.workflow_run.name != 'Project Status Auto Update')
     runs-on: ubuntu-latest
     steps:
-      - name: Check out the default branch
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          persist-credentials: false
+      - name: Check out the default branch (SHA-256 Git repository)
+        env:
+          SOURCE_REPOSITORY: ${{ github.repository }}
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/${SOURCE_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin refs/heads/main
+          git checkout --detach FETCH_HEAD
       - name: Refresh repository status and event history
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
