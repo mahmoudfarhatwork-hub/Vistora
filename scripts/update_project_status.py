@@ -160,7 +160,7 @@ def build_markdown(repo, releases, tags, pulls, runs, history, commit, version_f
         "|---|---|",
         f"| Repository | [{repo.get('full_name')}]({repo.get('html_url')}) |",
         f"| Default branch | {clean(repo.get('default_branch'))} |",
-        f"| Latest version tag | **{clean(version)}** |",
+        f"| Current project version | **{clean(version)}** |",
         f"| Latest published release | {release_cell} |",
         f"| Release date | {clean(release_date)} |",
         f"| Last repository push | {clean(repo.get('pushed_at'))} |",
