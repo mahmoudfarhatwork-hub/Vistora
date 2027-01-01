@@ -1,0 +1,55 @@
+name: Project Status Auto Update
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+    types: [opened, reopened, synchronize, closed, edited, ready_for_review]
+  release:
+    types: [published, prereleased, edited]
+  issues:
+    types: [opened, edited, closed, reopened, labeled, unlabeled]
+  issue_comment:
+    types: [created, edited]
+  create:
+  delete:
+  workflow_run:
+    types: [completed]
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+  pull-requests: read
+  issues: read
+
+concurrency:
+  group: project-status-${{ github.repository }
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: >-
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.name != 'Project Status Auto Update')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Refresh repository status and event history
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }
+          GITHUB_EVENT_PATH: ${{ github.event_path }
+          GITHUB_EVENT_NAME: ${{ github.event_name }
+          GITHUB_ACTOR: ${{ github.actor }
+          GITHUB_REF: ${{ github.ref }
+          GITHUB_SHA: ${{ github.sha }
+          GITHUB_RUN_ID: ${{ github.run_id }
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }
+        run: python scripts/update_project_status.py
