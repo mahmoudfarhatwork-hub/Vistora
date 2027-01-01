@@ -236,6 +236,7 @@ def main():
         history = history_from(old_text)
         if not any(item.get("key") == event_key for item in history):
             history.append(event_record)
+        history.sort(key=lambda item: item.get('at', ''))
         history = history[-30:]
 
         releases = request("GET", f"repos/{REPO}/releases?per_page=20") or []
